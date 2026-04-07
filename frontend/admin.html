@@ -1,0 +1,397 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Painel Administrativo - Sistema de Controle de Presença">
+    <title>Admin | Sistema de Presença</title>
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+    <div class="app-container">
+        <!-- Sidebar -->
+        <aside class="sidebar">
+            <div class="sidebar-logo">
+                <div class="icon-box">📋</div>
+                <span>Presença</span>
+            </div>
+            
+            <nav class="sidebar-nav">
+                <button class="nav-item active" data-section="dashboard" onclick="switchSection('dashboard')">
+                    <span class="nav-icon">📊</span>
+                    <span class="nav-label">Dashboard</span>
+                </button>
+                <button class="nav-item" data-section="professors" onclick="switchSection('professors')">
+                    <span class="nav-icon">👨‍🏫</span>
+                    <span class="nav-label">Professores</span>
+                </button>
+                <button class="nav-item" data-section="courses" onclick="switchSection('courses')">
+                    <span class="nav-icon">📚</span>
+                    <span class="nav-label">Cursos</span>
+                </button>
+                <button class="nav-item" data-section="students" onclick="switchSection('students')">
+                    <span class="nav-icon">🎓</span>
+                    <span class="nav-label">Alunos</span>
+                </button>
+                <button class="nav-item" data-section="reports" onclick="switchSection('reports')">
+                    <span class="nav-icon">📄</span>
+                    <span class="nav-label">Relatórios</span>
+                </button>
+            </nav>
+
+            <div class="sidebar-footer">
+                <div class="user-info">
+                    <div class="user-avatar" id="userAvatar">A</div>
+                    <div class="user-details">
+                        <div class="name" id="userName">Admin</div>
+                        <div class="role">Administrador</div>
+                    </div>
+                </div>
+                <button class="nav-item" onclick="logout()" style="color: var(--danger);">
+                    <span class="nav-icon">🚪</span>
+                    <span class="nav-label">Sair</span>
+                </button>
+            </div>
+        </aside>
+
+        <!-- Main Content -->
+        <main class="main-content">
+            <!-- ===== DASHBOARD ===== -->
+            <div id="section-dashboard" class="section active">
+                <div class="page-header">
+                    <div>
+                        <h1>Dashboard</h1>
+                        <p class="subtitle">Visão geral do sistema</p>
+                    </div>
+                </div>
+
+                <div class="stats-grid" id="statsGrid">
+                    <div class="stat-card">
+                        <div class="stat-icon blue">👨‍🏫</div>
+                        <div class="stat-info">
+                            <div class="stat-value" id="statProfessors">0</div>
+                            <div class="stat-label">Professores</div>
+                        </div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-icon green">📚</div>
+                        <div class="stat-info">
+                            <div class="stat-value" id="statCourses">0</div>
+                            <div class="stat-label">Cursos</div>
+                        </div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-icon orange">🎓</div>
+                        <div class="stat-info">
+                            <div class="stat-value" id="statStudents">0</div>
+                            <div class="stat-label">Alunos</div>
+                        </div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-icon red">📝</div>
+                        <div class="stat-info">
+                            <div class="stat-value" id="statSessions">0</div>
+                            <div class="stat-label">Chamadas</div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="card">
+                    <div class="card-header">
+                        <h3>📝 Últimas Chamadas</h3>
+                    </div>
+                    <div class="table-container">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>Data</th>
+                                    <th>Curso</th>
+                                    <th>Professor</th>
+                                    <th>Presentes</th>
+                                    <th>Faltas</th>
+                                    <th>Ações</th>
+                                </tr>
+                            </thead>
+                            <tbody id="recentSessions"></tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <!-- ===== PROFESSORES ===== -->
+            <div id="section-professors" class="section">
+                <div class="page-header">
+                    <div>
+                        <h1>Professores</h1>
+                        <p class="subtitle">Gerenciar professores do sistema</p>
+                    </div>
+                    <button class="btn btn-primary" onclick="openProfessorModal()">
+                        ➕ Novo Professor
+                    </button>
+                </div>
+
+                <div class="card">
+                    <div class="table-container">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>Nome</th>
+                                    <th>Email</th>
+                                    <th>Usuário</th>
+                                    <th>Cadastrado em</th>
+                                    <th>Ações</th>
+                                </tr>
+                            </thead>
+                            <tbody id="professorsTable"></tbody>
+                        </table>
+                    </div>
+                    <div id="professorsEmpty" class="empty-state hidden">
+                        <div class="empty-icon">👨‍🏫</div>
+                        <h3>Nenhum professor cadastrado</h3>
+                        <p>Clique em "Novo Professor" para começar</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- ===== CURSOS ===== -->
+            <div id="section-courses" class="section">
+                <div class="page-header">
+                    <div>
+                        <h1>Cursos</h1>
+                        <p class="subtitle">Gerenciar cursos e disciplinas</p>
+                    </div>
+                    <button class="btn btn-primary" onclick="openCourseModal()">
+                        ➕ Novo Curso
+                    </button>
+                </div>
+
+                <div class="card">
+                    <div class="table-container">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>Código</th>
+                                    <th>Nome</th>
+                                    <th>Professor</th>
+                                    <th>Alunos</th>
+                                    <th>Ações</th>
+                                </tr>
+                            </thead>
+                            <tbody id="coursesTable"></tbody>
+                        </table>
+                    </div>
+                    <div id="coursesEmpty" class="empty-state hidden">
+                        <div class="empty-icon">📚</div>
+                        <h3>Nenhum curso cadastrado</h3>
+                        <p>Clique em "Novo Curso" para começar</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- ===== ALUNOS ===== -->
+            <div id="section-students" class="section">
+                <div class="page-header">
+                    <div>
+                        <h1>Alunos</h1>
+                        <p class="subtitle">Upload de alunos via Excel</p>
+                    </div>
+                </div>
+
+                <div class="grid-2">
+                    <div class="card">
+                        <div class="card-header">
+                            <h3>📤 Upload de Alunos</h3>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="uploadCourse">Selecionar Curso</label>
+                            <select id="uploadCourse" class="form-input">
+                                <option value="">-- Selecione um curso --</option>
+                            </select>
+                        </div>
+
+                        <div class="file-upload" id="fileUpload" onclick="document.getElementById('excelFile').click()">
+                            <div class="upload-icon">📁</div>
+                            <p>Clique ou arraste um arquivo Excel aqui</p>
+                            <p style="font-size: 0.8rem; color: var(--text-muted); margin-top: 4px;">.xlsx, .xls ou .csv</p>
+                            <div class="file-name" id="fileName"></div>
+                        </div>
+                        <input type="file" id="excelFile" accept=".xlsx,.xls,.csv" style="display: none;">
+                        
+                        <button class="btn btn-success btn-block mt-16" id="uploadBtn" onclick="uploadStudents()" disabled>
+                            📤 Enviar Arquivo
+                        </button>
+                    </div>
+
+                    <div class="card">
+                        <div class="card-header">
+                            <h3>📋 Alunos do Curso</h3>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="viewCourse">Selecionar Curso</label>
+                            <select id="viewCourse" class="form-input" onchange="loadStudentsForCourse()">
+                                <option value="">-- Selecione um curso --</option>
+                            </select>
+                        </div>
+
+                        <div class="table-container">
+                            <table>
+                                <thead>
+                                    <tr>
+                                        <th>Nº</th>
+                                        <th>Nome</th>
+                                        <th>Matrícula</th>
+                                        <th>Ações</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="studentsTable"></tbody>
+                            </table>
+                        </div>
+                        <div id="studentsEmpty" class="empty-state">
+                            <div class="empty-icon">🎓</div>
+                            <h3>Selecione um curso</h3>
+                            <p>Os alunos do curso selecionado aparecerão aqui</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- ===== RELATÓRIOS ===== -->
+            <div id="section-reports" class="section">
+                <div class="page-header">
+                    <div>
+                        <h1>Relatórios</h1>
+                        <p class="subtitle">Chamadas realizadas e estatísticas</p>
+                    </div>
+                </div>
+
+                <div class="tabs">
+                    <button class="tab active" onclick="switchReportTab('sessions', this)">📝 Chamadas</button>
+                    <button class="tab" onclick="switchReportTab('statistics', this)">📊 Estatísticas</button>
+                </div>
+
+                <div id="reportSessions" class="card">
+                    <div class="table-container">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>Data</th>
+                                    <th>Horário</th>
+                                    <th>Curso</th>
+                                    <th>Professor</th>
+                                    <th>Assunto</th>
+                                    <th>Presentes</th>
+                                    <th>Faltas</th>
+                                    <th>PDF</th>
+                                </tr>
+                            </thead>
+                            <tbody id="allSessionsTable"></tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <div id="reportStatistics" class="card hidden">
+                    <div class="card-header">
+                        <h3>📊 Estatísticas por Curso</h3>
+                    </div>
+                    <div class="form-group">
+                        <label for="statsCourse">Selecionar Curso</label>
+                        <select id="statsCourse" class="form-input" onchange="loadCourseStatistics()">
+                            <option value="">-- Selecione um curso --</option>
+                        </select>
+                    </div>
+                    <div class="table-container">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>Aluno</th>
+                                    <th>Matrícula</th>
+                                    <th>Aulas</th>
+                                    <th>Presenças</th>
+                                    <th>Faltas</th>
+                                    <th>% Presença</th>
+                                </tr>
+                            </thead>
+                            <tbody id="statisticsTable"></tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <!-- Modal Professor -->
+    <div id="professorModal" class="modal-overlay hidden">
+        <div class="modal">
+            <div class="modal-header">
+                <h3 id="professorModalTitle">Novo Professor</h3>
+                <button class="modal-close" onclick="closeProfessorModal()">✕</button>
+            </div>
+            <form id="professorForm" onsubmit="saveProfessor(event)">
+                <div class="modal-body">
+                    <input type="hidden" id="profId">
+                    <div class="form-group">
+                        <label for="profName">Nome completo</label>
+                        <input type="text" id="profName" class="form-input" required placeholder="Nome do professor">
+                    </div>
+                    <div class="form-group">
+                        <label for="profEmail">Email</label>
+                        <input type="email" id="profEmail" class="form-input" placeholder="email@exemplo.com">
+                    </div>
+                    <div class="form-group">
+                        <label for="profUsername">Usuário</label>
+                        <input type="text" id="profUsername" class="form-input" required placeholder="usuario.login">
+                    </div>
+                    <div class="form-group">
+                        <label for="profPassword">Senha</label>
+                        <input type="password" id="profPassword" class="form-input" placeholder="Mínimo 4 caracteres">
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-outline" onclick="closeProfessorModal()">Cancelar</button>
+                    <button type="submit" class="btn btn-primary">Salvar</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Modal Curso -->
+    <div id="courseModal" class="modal-overlay hidden">
+        <div class="modal">
+            <div class="modal-header">
+                <h3 id="courseModalTitle">Novo Curso</h3>
+                <button class="modal-close" onclick="closeCourseModal()">✕</button>
+            </div>
+            <form id="courseForm" onsubmit="saveCourse(event)">
+                <div class="modal-body">
+                    <input type="hidden" id="courseId">
+                    <div class="form-group">
+                        <label for="courseName">Nome do Curso</label>
+                        <input type="text" id="courseName" class="form-input" required placeholder="Ex: Matemática Básica">
+                    </div>
+                    <div class="form-group">
+                        <label for="courseCode">Código</label>
+                        <input type="text" id="courseCode" class="form-input" required placeholder="Ex: MAT101">
+                    </div>
+                    <div class="form-group">
+                        <label for="courseProfessor">Professor</label>
+                        <select id="courseProfessor" class="form-input">
+                            <option value="">-- Sem professor --</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-outline" onclick="closeCourseModal()">Cancelar</button>
+                    <button type="submit" class="btn btn-primary">Salvar</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <div class="toast-container" id="toastContainer"></div>
+
+    <script src="js/auth.js"></script>
+    <script src="js/admin.js"></script>
+</body>
+</html>

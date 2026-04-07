@@ -1,0 +1,239 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Painel do Professor - Sistema de Controle de Presença">
+    <title>Professor | Sistema de Presença</title>
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+    <div class="app-container">
+        <!-- Sidebar -->
+        <aside class="sidebar">
+            <div class="sidebar-logo">
+                <div class="icon-box">📋</div>
+                <span>Presença</span>
+            </div>
+            
+            <nav class="sidebar-nav">
+                <button class="nav-item active" data-section="courses" onclick="switchSection('courses')">
+                    <span class="nav-icon">📚</span>
+                    <span class="nav-label">Meus Cursos</span>
+                </button>
+                <button class="nav-item" data-section="attendance" onclick="switchSection('attendance')">
+                    <span class="nav-icon">📝</span>
+                    <span class="nav-label">Nova Chamada</span>
+                </button>
+                <button class="nav-item" data-section="history" onclick="switchSection('history')">
+                    <span class="nav-icon">📅</span>
+                    <span class="nav-label">Pauta de Aulas</span>
+                </button>
+                <button class="nav-item" data-section="statistics" onclick="switchSection('statistics')">
+                    <span class="nav-icon">📊</span>
+                    <span class="nav-label">Estatísticas</span>
+                </button>
+            </nav>
+
+            <div class="sidebar-footer">
+                <div class="user-info">
+                    <div class="user-avatar" id="userAvatar">P</div>
+                    <div class="user-details">
+                        <div class="name" id="userName">Professor</div>
+                        <div class="role">Professor</div>
+                    </div>
+                </div>
+                <button class="nav-item" onclick="logout()" style="color: var(--danger);">
+                    <span class="nav-icon">🚪</span>
+                    <span class="nav-label">Sair</span>
+                </button>
+            </div>
+        </aside>
+
+        <!-- Main Content -->
+        <main class="main-content">
+            <!-- ===== MEUS CURSOS ===== -->
+            <div id="section-courses" class="section active">
+                <div class="page-header">
+                    <div>
+                        <h1>Meus Cursos</h1>
+                        <p class="subtitle">Cursos atribuídos a você</p>
+                    </div>
+                </div>
+
+                <div class="stats-grid" id="coursesGrid">
+                    <!-- Será preenchido dinamicamente -->
+                </div>
+
+                <div id="coursesEmpty" class="card hidden">
+                    <div class="empty-state">
+                        <div class="empty-icon">📚</div>
+                        <h3>Nenhum curso atribuído</h3>
+                        <p>Entre em contato com o administrador para atribuir cursos ao seu perfil</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- ===== NOVA CHAMADA ===== -->
+            <div id="section-attendance" class="section">
+                <div class="page-header">
+                    <div>
+                        <h1>Nova Chamada</h1>
+                        <p class="subtitle">Registrar presença dos alunos</p>
+                    </div>
+                </div>
+
+                <div class="card mb-24">
+                    <div class="grid-2">
+                        <div class="form-group">
+                            <label for="attCourse">Curso</label>
+                            <select id="attCourse" class="form-input" onchange="loadStudentsForAttendance()">
+                                <option value="">-- Selecione um curso --</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label for="attDate">Data da Aula</label>
+                            <input type="date" id="attDate" class="form-input">
+                        </div>
+                    </div>
+                    <div class="grid-2">
+                        <div class="form-group">
+                            <label for="attTime">Horário</label>
+                            <input type="time" id="attTime" class="form-input">
+                        </div>
+                        <div class="form-group">
+                            <label for="attTopic">Assunto da Aula</label>
+                            <input type="text" id="attTopic" class="form-input" placeholder="Ex: Introdução à Álgebra">
+                        </div>
+                    </div>
+                </div>
+
+                <div id="attendanceArea" class="hidden">
+                    <div class="card mb-24">
+                        <div class="card-header">
+                            <h3>📋 Lista de Alunos</h3>
+                            <div class="flex gap-8">
+                                <button class="btn btn-sm btn-success" onclick="markAll('P')">✓ Todos Presentes</button>
+                                <button class="btn btn-sm btn-danger" onclick="markAll('F')">✗ Todos Falta</button>
+                            </div>
+                        </div>
+
+                        <div class="attendance-list" id="attendanceList">
+                            <!-- Preenchido dinamicamente -->
+                        </div>
+                    </div>
+
+                    <div class="flex justify-between items-center">
+                        <div id="attendanceSummary" class="flex gap-16" style="font-size: 0.9rem;">
+                            <span>✓ Presentes: <strong id="summaryPresent">0</strong></span>
+                            <span>✗ Faltas: <strong id="summaryAbsent">0</strong></span>
+                            <span>Total: <strong id="summaryTotal">0</strong></span>
+                        </div>
+                        <button class="btn btn-primary btn-lg" id="submitAttendance" onclick="submitAttendance()">
+                            📤 Enviar Chamada
+                        </button>
+                    </div>
+                </div>
+
+                <div id="attendanceEmpty" class="card">
+                    <div class="empty-state">
+                        <div class="empty-icon">📝</div>
+                        <h3>Selecione um curso</h3>
+                        <p>Escolha o curso acima para iniciar a chamada</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- ===== PAUTA DE AULAS (Histórico) ===== -->
+            <div id="section-history" class="section">
+                <div class="page-header">
+                    <div>
+                        <h1>Pauta de Aulas</h1>
+                        <p class="subtitle">Histórico de aulas e chamadas</p>
+                    </div>
+                </div>
+
+                <div class="card mb-24">
+                    <div class="form-group">
+                        <label for="historyCourse">Filtrar por Curso</label>
+                        <select id="historyCourse" class="form-input" onchange="loadHistory()">
+                            <option value="">-- Todos os cursos --</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div id="historyList">
+                    <!-- Preenchido dinamicamente -->
+                </div>
+
+                <div id="historyEmpty" class="card hidden">
+                    <div class="empty-state">
+                        <div class="empty-icon">📅</div>
+                        <h3>Nenhuma aula registrada</h3>
+                        <p>As aulas aparecerão aqui após registrar a primeira chamada</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- ===== ESTATÍSTICAS ===== -->
+            <div id="section-statistics" class="section">
+                <div class="page-header">
+                    <div>
+                        <h1>Estatísticas</h1>
+                        <p class="subtitle">Percentual de presença por aluno</p>
+                    </div>
+                </div>
+
+                <div class="card">
+                    <div class="form-group">
+                        <label for="statsCourseProf">Selecionar Curso</label>
+                        <select id="statsCourseProf" class="form-input" onchange="loadProfessorStatistics()">
+                            <option value="">-- Selecione um curso --</option>
+                        </select>
+                    </div>
+
+                    <div class="table-container">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>Aluno</th>
+                                    <th>Matrícula</th>
+                                    <th>Total Aulas</th>
+                                    <th>Presenças</th>
+                                    <th>Faltas</th>
+                                    <th>% Presença</th>
+                                </tr>
+                            </thead>
+                            <tbody id="profStatsTable"></tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <!-- Modal Editar Presença -->
+    <div id="editAttendanceModal" class="modal-overlay hidden">
+        <div class="modal" style="max-width: 700px;">
+            <div class="modal-header">
+                <h3>✏️ Editar Presença</h3>
+                <button class="modal-close" onclick="closeEditModal()">✕</button>
+            </div>
+            <div class="modal-body">
+                <div class="attendance-list" id="editAttendanceList">
+                    <!-- Preenchido dinamicamente -->
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-outline" onclick="closeEditModal()">Cancelar</button>
+                <button class="btn btn-primary" onclick="saveEditedAttendance()">💾 Salvar Alterações</button>
+            </div>
+        </div>
+    </div>
+
+    <div class="toast-container" id="toastContainer"></div>
+
+    <script src="js/auth.js"></script>
+    <script src="js/professor.js"></script>
+</body>
+</html>

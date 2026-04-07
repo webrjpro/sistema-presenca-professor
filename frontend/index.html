@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Sistema de Controle de Presença - Login">
+    <title>Login | Sistema de Presença</title>
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+    <div class="login-container">
+        <div class="login-card">
+            <div class="logo">
+                <div class="logo-icon">📋</div>
+                <h1>Sistema de Presença</h1>
+                <p>Controle de chamada inteligente</p>
+            </div>
+
+            <form id="loginForm">
+                <div class="form-group">
+                    <label for="username">Usuário</label>
+                    <div class="form-input-icon">
+                        <span class="icon">👤</span>
+                        <input type="text" id="username" class="form-input" placeholder="Digite seu usuário" required autocomplete="username">
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label for="password">Senha</label>
+                    <div class="form-input-icon">
+                        <span class="icon">🔒</span>
+                        <input type="password" id="password" class="form-input" placeholder="Digite sua senha" required autocomplete="current-password">
+                    </div>
+                </div>
+
+                <div id="loginError" class="hidden" style="color: var(--danger); font-size: 0.85rem; margin-bottom: 16px; text-align: center;"></div>
+
+                <button type="submit" id="loginBtn" class="btn btn-primary btn-block btn-lg">
+                    Entrar
+                </button>
+            </form>
+
+            <p style="text-align: center; margin-top: 24px; font-size: 0.8rem; color: var(--text-muted);">
+                Sistema de Controle de Presença v1.0
+            </p>
+        </div>
+    </div>
+
+    <div class="toast-container" id="toastContainer"></div>
+
+    <script src="js/auth.js"></script>
+</body>
+</html>
